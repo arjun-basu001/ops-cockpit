@@ -21,7 +21,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-size: '18'
+          node-version: '18'
           cache: 'npm'
 
       - name: Install Dependencies
@@ -30,8 +30,16 @@ jobs:
       - name: Compile Application (Vite Build)
         run: npm run build
 
-      - name: Deploy to GitHub Pages
+      - name: Push Compiled Docs to Main Branch
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          git commit -m "docs: compile latest production build assets to /docs" || echo "No changes to commit"
+          git push origin main || echo "No changes to push"
+
+      - name: Deploy to GitHub Pages (gh-pages Fallback)
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+          publish_dir: ./docs
