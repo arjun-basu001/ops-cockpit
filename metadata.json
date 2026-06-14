@@ -1,0 +1,6 @@
+{
+  "name": "Engineering Portfolio Dashboard",
+  "description": "Interactive dashboard visualizing engineering KPIs, CI/CD health, security posture, and service status for real-time portfolio triage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
