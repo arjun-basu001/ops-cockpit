@@ -30,10 +30,616 @@ interface ServiceData {
   incidentLead: string | null;
 }
 
+function escapeRegExp(string: string) {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightText(text: string, search: string) {
+  if (!search) return text;
+  const parts = text.split(new RegExp(`(${escapeRegExp(search)})`, 'gi'));
+  return (
+    <>
+      {parts.map((part, i) => 
+        part.toLowerCase() === search.toLowerCase() ? (
+          <mark key={i} className="bg-sky-500/35 text-white font-semibold rounded-[2px] px-0.5">{part}</mark>
+        ) : (
+          part
+        )
+      )}
+    </>
+  );
+}
+
+function CopyableCode({ code, language }: { code: string; language: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="relative group my-4 rounded-lg overflow-hidden border border-slate-800 bg-[#030712] font-mono text-xs">
+      <div className="flex justify-between items-center px-4 py-2 bg-slate-900/50 border-b border-slate-800/80 text-[10px] text-slate-500 uppercase tracking-wider font-bold">
+        <span>{language}</span>
+        <button 
+          onClick={handleCopy}
+          className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
+        >
+          <span className="material-symbols-outlined text-[14px]">
+            {copied ? 'check_circle' : 'content_copy'}
+          </span>
+          <span>{copied ? 'Copied!' : 'Copy'}</span>
+        </button>
+      </div>
+      <pre className="p-4 overflow-x-auto text-slate-300 select-all"><code>{code}</code></pre>
+    </div>
+  );
+}
+
+// Interactive SVG Diagram Component
+function InteractiveDiagram({ activeSection, setActiveSection }: { activeSection: string; setActiveSection: (s: string) => void }) {
+  return (
+    <div className="bg-[#030712] border border-slate-800/60 p-6 rounded-xl space-y-4 shadow-lg shadow-black/10">
+      <div className="flex justify-between items-center text-xs text-slate-400">
+        <span className="font-semibold text-slate-300">Interactive System Topology Flow (Click elements to navigate docs)</span>
+        <span className="flex items-center gap-1.5 font-mono text-[10px] bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded">
+          <span className="w-1.5 h-1.5 bg-sky-400 rounded-full animate-pulse"></span> Telemetry Syncing
+        </span>
+      </div>
+      <div className="relative overflow-x-auto">
+        <svg viewBox="0 0 800 240" className="w-full min-w-[640px] h-auto font-sans select-none">
+          <defs>
+            <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#38bdf8" />
+              <stop offset="100%" stopColor="#0369a1" />
+            </linearGradient>
+            <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#c084fc" />
+              <stop offset="100%" stopColor="#6b21a8" />
+            </linearGradient>
+            <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#34d399" />
+              <stop offset="100%" stopColor="#047857" />
+            </linearGradient>
+            <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#fbbf24" />
+              <stop offset="100%" stopColor="#b45309" />
+            </linearGradient>
+            <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+            </marker>
+          </defs>
+
+          {/* Flow Lines */}
+          <path d="M 210 120 L 290 120" stroke="#475569" strokeWidth="2" markerEnd="url(#arrow)" />
+          <path d="M 470 120 L 510 120 L 510 65 L 560 65" stroke="#475569" strokeWidth="2" fill="none" markerEnd="url(#arrow)" />
+          <path d="M 470 120 L 510 120 L 510 175 L 560 175" stroke="#475569" strokeWidth="2" fill="none" markerEnd="url(#arrow)" />
+
+          {/* Animated Flow Packets */}
+          <line x1="210" y1="120" x2="290" y2="120" stroke="#0ea5e9" strokeWidth="2" className="animate-flow-line" />
+          <path d="M 470 120 L 510 120 L 510 65 L 560 65" stroke="#a855f7" strokeWidth="2" fill="none" className="animate-flow-line" />
+          <path d="M 470 120 L 510 120 L 510 175 L 560 175" stroke="#f59e0b" strokeWidth="2" fill="none" className="animate-flow-line" />
+
+          {/* Nodes */}
+          {/* Node 1: Ops-Cockpit UI */}
+          <g onClick={() => setActiveSection('welcome')} className="cursor-pointer group">
+            <rect x="30" y="80" width="180" height="80" rx="12" fill="#0b0f19" stroke={activeSection === 'welcome' ? '#38bdf8' : '#334155'} strokeWidth={activeSection === 'welcome' ? '2.5' : '1.5'} className="transition-all duration-200 group-hover:stroke-sky-500" />
+            <rect x="42" y="92" width="28" height="28" rx="6" fill="url(#blueGrad)" />
+            <text x="56" y="111" fill="#ffffff" fontSize="12" fontWeight="bold" textAnchor="middle" pointerEvents="none">🛰️</text>
+            <text x="82" y="108" fill="#ffffff" fontSize="13" fontWeight="bold" className="group-hover:fill-sky-400 transition-colors">Ops-Cockpit UI</text>
+            <text x="82" y="126" fill="#64748b" fontSize="11">React 19 Console</text>
+            <text x="82" y="144" fill="#38bdf8" fontSize="10" fontWeight="600" className="opacity-0 group-hover:opacity-100 transition-opacity">View Docs →</text>
+          </g>
+
+          {/* Node 2: Ingestion Layer */}
+          <g onClick={() => setActiveSection('architecture')} className="cursor-pointer group">
+            <rect x="290" y="80" width="180" height="80" rx="12" fill="#0b0f19" stroke={activeSection === 'architecture' ? '#38bdf8' : '#334155'} strokeWidth={activeSection === 'architecture' ? '2.5' : '1.5'} className="transition-all duration-200 group-hover:stroke-sky-500" />
+            <rect x="302" y="92" width="28" height="28" rx="6" fill="url(#purpleGrad)" />
+            <text x="316" y="111" fill="#ffffff" fontSize="12" fontWeight="bold" textAnchor="middle" pointerEvents="none">⚙️</text>
+            <text x="342" y="108" fill="#ffffff" fontSize="13" fontWeight="bold" className="group-hover:fill-purple-400 transition-colors">Ingestion Layer</text>
+            <text x="342" y="126" fill="#64748b" fontSize="11">Data Sync Gateway</text>
+            <text x="342" y="144" fill="#a855f7" fontSize="10" fontWeight="600" className="opacity-0 group-hover:opacity-100 transition-opacity">View Docs →</text>
+          </g>
+
+          {/* Node 3: NanoClaw Agent */}
+          <g onClick={() => setActiveSection('nanoclaw')} className="cursor-pointer group">
+            <rect x="560" y="25" width="210" height="70" rx="12" fill="#0b0f19" stroke={activeSection === 'nanoclaw' ? '#38bdf8' : '#334155'} strokeWidth={activeSection === 'nanoclaw' ? '2.5' : '1.5'} className="transition-all duration-200 group-hover:stroke-sky-500" />
+            <rect x="572" y="36" width="28" height="28" rx="6" fill="url(#emeraldGrad)" />
+            <text x="586" y="55" fill="#ffffff" fontSize="12" fontWeight="bold" textAnchor="middle" pointerEvents="none">🦎</text>
+            <text x="612" y="51" fill="#ffffff" fontSize="13" fontWeight="bold" className="group-hover:fill-emerald-400 transition-colors">NanoClaw Agent</text>
+            <text x="612" y="69" fill="#64748b" fontSize="11">cgroup Pod Watcher</text>
+            <text x="612" y="82" fill="#34d399" fontSize="9" fontWeight="600" className="opacity-0 group-hover:opacity-100 transition-opacity font-mono">edge-crypto sign</text>
+          </g>
+
+          {/* Node 4: Hermes Bus */}
+          <g onClick={() => setActiveSection('hermes')} className="cursor-pointer group">
+            <rect x="560" y="135" width="210" height="70" rx="12" fill="#0b0f19" stroke={activeSection === 'hermes' ? '#38bdf8' : '#334155'} strokeWidth={activeSection === 'hermes' ? '2.5' : '1.5'} className="transition-all duration-200 group-hover:stroke-sky-500" />
+            <rect x="572" y="146" width="28" height="28" rx="6" fill="url(#amberGrad)" />
+            <text x="586" y="165" fill="#ffffff" fontSize="12" fontWeight="bold" textAnchor="middle" pointerEvents="none">⚡</text>
+            <text x="612" y="161" fill="#ffffff" fontSize="13" fontWeight="bold" className="group-hover:fill-amber-400 transition-colors">Hermes Pipeline</text>
+            <text x="612" y="179" fill="#64748b" fontSize="11">mmap Message Bus</text>
+            <text x="612" y="192" fill="#f59e0b" fontSize="9" fontWeight="600" className="opacity-0 group-hover:opacity-100 transition-opacity font-mono">ring-buffer queue</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+interface DocsViewProps {
+  activeSection: string;
+  setActiveSection: (sec: string) => void;
+}
+
+const DOCS_SECTIONS = [
+  {
+    id: 'welcome',
+    title: 'Welcome & Overview',
+    icon: 'info',
+    content: `Ops-Cockpit is an enterprise-grade cloud operations dashboard engineered for modern multi-region topologies. It provides engineering leads, SREs, and on-call operators with an immersive, high-fidelity browser console to orchestrate microservices, monitor container performance, track open security debt, and perform real-time triage on critical runtime incidents.
+
+Key architectural modules:
+- Cloud Infrastructure: CPU pools and pod configurations.
+- User Authentication: Gatekeeper Bcrypt auth and JWT locks.
+- Payment Gateway: Stripe and Adyen authorization transactions.
+- Data Warehouse: Clickhouse analytics ETL ring-buffer schemas.`
+  },
+  {
+    id: 'getting-started',
+    title: 'Getting Started',
+    icon: 'play_circle',
+    content: `To build and run Ops-Cockpit locally:
+1. Ensure Node.js v18+ and npm are installed.
+2. Clone the repository and run dependency setup:
+   git clone https://github.com/arjun-basu001/ops-cockpit.git
+   cd ops-cockpit
+   npm install
+3. Launch development server:
+   npm run dev
+4. Compile production-ready assets:
+   npm run build
+5. Strict compiler checks:
+   npm run lint`
+  },
+  {
+    id: 'architecture',
+    title: 'Architecture Topology',
+    icon: 'hub',
+    content: `Ops-Cockpit functions as a single-view, low-latency control interface. The frontend relies on responsive grid layouts, telemetry matrices, and lazy-loaded drawer panels that simulate enclave handshakes every 750ms.
+
+System Telemetry Loop:
+- Sidecar processes map CPU and namespaces.
+- Ingestion highway registers events.
+- Dashboard queries state updates asynchronously.`
+  },
+  {
+    id: 'nanoclaw',
+    title: 'Telemetry: NanoClaw',
+    icon: 'cloud',
+    content: `NanoClaw is a containerized sidecar agent:
+- Constantly queries namespace allocations at '/sys/fs/cgroup/cpu'.
+- Generates metrics signatures using hardware enclave keys for cryptography.`
+  },
+  {
+    id: 'hermes',
+    title: 'Telemetry: Hermes',
+    icon: 'payments',
+    content: `Hermes is a high-throughput memory-mapped ingestion bus:
+- Processes up to 12,000 ingest logging strings per second.
+- Integrates a circular ring-buffer to absorb warehouse backpressure.
+- Provides real-time transactional diagnostic streams.`
+  },
+  {
+    id: 'cicd',
+    title: 'CI/CD Deployment',
+    icon: 'rocket_launch',
+    content: `Continuous deployment is driven by GitHub Actions:
+- Path: '/.github/workflows/deploy.yml'
+- Compiles Vite production files to the '/docs' directory.
+- Pages settings must point to '/docs' folder.`
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Troubleshooting Guide',
+    icon: 'error_outline',
+    content: `Common issues when shifting domains:
+1. Blank screen: Configure GitHub Pages to point to '/docs' subdirectory.
+2. Resource 404s: Verify 'base: \"/ops-cockpit/\"' in 'vite.config.ts'.
+3. Cache latency: Perform hard reload (Cmd+Shift+R / Ctrl+F5) or clear site storage.`
+  }
+];
+
+function DocsView({ activeSection, setActiveSection }: DocsViewProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const getMatchCount = (section: typeof DOCS_SECTIONS[0]) => {
+    if (!searchQuery) return 0;
+    const textToSearch = `${section.title} ${section.content}`.toLowerCase();
+    const matches = textToSearch.match(new RegExp(escapeRegExp(searchQuery.toLowerCase()), 'g'));
+    return matches ? matches.length : 0;
+  };
+
+  return (
+    <div className="flex flex-col md:flex-row flex-1 overflow-hidden h-full">
+      {/* Docs Left Navigation Sidebar */}
+      <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-800/80 bg-[#030712]/50 flex flex-col shrink-0">
+        <div className="p-4 border-b border-slate-850">
+          <div className="relative">
+            <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm">search</span>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search docs..."
+              className="w-full bg-slate-900/60 pl-8 pr-3 py-1.5 rounded-md border border-slate-800 focus:border-sky-500/40 text-xs text-slate-200 placeholder-slate-500 outline-none"
+            />
+            {searchQuery && (
+              <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white">
+                <span className="material-symbols-outlined text-xs">close</span>
+              </button>
+            )}
+          </div>
+        </div>
+        
+        <nav className="flex-1 overflow-y-auto p-2 space-y-1">
+          {DOCS_SECTIONS.map((sec) => {
+            const matches = getMatchCount(sec);
+            return (
+              <button
+                key={sec.id}
+                onClick={() => {
+                  setActiveSection(sec.id);
+                  const element = document.getElementById(`doc-sec-${sec.id}`);
+                  if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-xs font-semibold transition-all ${activeSection === sec.id ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20' : 'text-slate-400 hover:bg-slate-900/40 hover:text-white border border-transparent'}`}
+              >
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-sm">{sec.icon}</span>
+                  <span>{sec.title}</span>
+                </div>
+                {matches > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] bg-sky-500/20 text-sky-350 border border-sky-500/20 font-bold">{matches}</span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* Docs Right Content Area */}
+      <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-10 bg-[#020617]">
+        {/* Welcome Section */}
+        <section id="doc-sec-welcome" className="space-y-4">
+          <div className="flex items-center gap-3 border-b border-slate-800 pb-3">
+            <span className="material-symbols-outlined text-sky-400 text-2xl">info</span>
+            <h1 className="text-xl font-bold text-white tracking-tight">{highlightText('Welcome & Overview', searchQuery)}</h1>
+          </div>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            {highlightText('Ops-Cockpit is an enterprise-grade cloud operations dashboard engineered for modern multi-region topologies. It provides engineering leads, SREs, and on-call operators with an immersive, high-fidelity browser console to orchestrate microservices, monitor container performance, track open security debt, and perform real-time triage on critical runtime incidents.', searchQuery)}
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+            <div className="bg-[#0b0f19]/60 border border-slate-800/80 p-4 rounded-xl space-y-2">
+              <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider">🛰️ Real-Time Telemetry</h4>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Stream CPU allocation bounds, transaction flow velocities, and data schemas across container boundaries into a centralized interactive dashboard.
+              </p>
+            </div>
+            <div className="bg-[#0b0f19]/60 border border-slate-800/80 p-4 rounded-xl space-y-2">
+              <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider">🛡️ Incidents Escalation</h4>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Assign live incident managers to warning zones instantly, tracking security debt vulnerabilities and processing transaction journal errors.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Getting Started Section */}
+        <section id="doc-sec-getting-started" className="space-y-4">
+          <div className="flex items-center gap-3 border-b border-slate-800 pb-3">
+            <span className="material-symbols-outlined text-sky-400 text-2xl">play_circle</span>
+            <h2 className="text-xl font-bold text-white tracking-tight">{highlightText('Getting Started', searchQuery)}</h2>
+          </div>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            Follow these commands to deploy, verify, or run local instances of Ops-Cockpit:
+          </p>
+          <h4 className="text-xs font-bold text-slate-450 uppercase tracking-widest mt-4">1. Local Setup Commands</h4>
+          <CopyableCode
+            code={`git clone https://github.com/arjun-basu001/ops-cockpit.git\ncd ops-cockpit\nbun install # or npm install`}
+            language="bash"
+          />
+          <h4 className="text-xs font-bold text-slate-455 uppercase tracking-widest mt-4">2. Launching Development Server</h4>
+          <CopyableCode
+            code={`bun run dev # or npm run dev`}
+            language="bash"
+          />
+          <h4 className="text-xs font-bold text-slate-455 uppercase tracking-widest mt-4">3. Production Bundle Build</h4>
+          <CopyableCode
+            code={`bun run build # or npm run build`}
+            language="bash"
+          />
+          <h4 className="text-xs font-bold text-slate-455 uppercase tracking-widest mt-4">4. Run Compiler Linter Checks</h4>
+          <CopyableCode
+            code={`bun run lint # or npm run lint`}
+            language="bash"
+          />
+        </section>
+
+        {/* Architecture Section */}
+        <section id="doc-sec-architecture" className="space-y-6">
+          <div className="flex items-center gap-3 border-b border-slate-800 pb-3">
+            <span className="material-symbols-outlined text-sky-400 text-2xl">hub</span>
+            <h2 className="text-xl font-bold text-white tracking-tight">{highlightText('Architecture Topology', searchQuery)}</h2>
+          </div>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            Ops-Cockpit works as a single-view, low-latency control interface. The frontend relies on responsive grid structures, telemetry matrices, and lazy-loaded drawer panels that simulate enclave handshakes every 750ms.
+          </p>
+          
+          <InteractiveDiagram activeSection={activeSection} setActiveSection={setActiveSection} />
+
+          <h3 className="text-sm font-bold text-slate-300 mt-6">Core Architectural Boundary Services</h3>
+          <div className="border border-slate-800 rounded-lg overflow-hidden bg-[#030712] text-xs">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#0e1321] border-b border-slate-800 text-slate-450 uppercase font-bold text-[10px]">
+                  <th className="px-4 py-3">Module Service</th>
+                  <th className="px-4 py-3">Monitored Metric</th>
+                  <th className="px-4 py-3">Handshake Daemon</th>
+                  <th className="px-4 py-3">Incident Role</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800 text-slate-300 font-mono text-[11px]">
+                <tr className="hover:bg-slate-900/50">
+                  <td className="px-4 py-3 font-sans font-semibold text-slate-200">Cloud Infrastructure</td>
+                  <td className="px-4 py-3 text-emerald-450">CPU & Memory pools</td>
+                  <td className="px-4 py-3">NanoClaw Agent</td>
+                  <td className="px-4 py-3 font-sans">Infrastructure Lead</td>
+                </tr>
+                <tr className="hover:bg-slate-900/50">
+                  <td className="px-4 py-3 font-sans font-semibold text-slate-200">User Authentication</td>
+                  <td className="px-4 py-3 text-sky-450">JWT Validation</td>
+                  <td className="px-4 py-3">Enclave Crypt-Lock</td>
+                  <td className="px-4 py-3 font-sans">Account Protocol Lead</td>
+                </tr>
+                <tr className="hover:bg-slate-900/50">
+                  <td className="px-4 py-3 font-sans font-semibold text-slate-200">Payment Gateway</td>
+                  <td className="px-4 py-3 text-amber-450">Live Merchant Auths</td>
+                  <td className="px-4 py-3">Hermes Pipeline</td>
+                  <td className="px-4 py-3 font-sans">Financial Ledger Lead</td>
+                </tr>
+                <tr className="hover:bg-slate-900/50">
+                  <td className="px-4 py-3 font-sans font-semibold text-slate-200">Data Warehouse</td>
+                  <td className="px-4 py-3 text-indigo-400">ETL Pipeline</td>
+                  <td className="px-4 py-3">Ring-Buffer Catalog</td>
+                  <td className="px-4 py-3 font-sans">Analytical Triage Lead</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* NanoClaw Section */}
+        <section id="doc-sec-nanoclaw" className="space-y-4">
+          <div className="flex items-center gap-3 border-b border-slate-800 pb-3">
+            <span className="material-symbols-outlined text-emerald-400 text-2xl">cloud</span>
+            <h2 className="text-xl font-bold text-white tracking-tight">{highlightText('Telemetry: NanoClaw', searchQuery)}</h2>
+          </div>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            The NanoClaw daemon runs as a lightweight, containerized sidecar inside the pod boundaries. It gathers low-level metrics and signs them cryptographically to prevent telemetry interception or spoofing.
+          </p>
+          <div className="bg-[#0b1329]/50 border border-emerald-500/20 p-4.5 rounded-xl space-y-2">
+            <h4 className="text-xs font-bold text-emerald-450 uppercase font-mono">Linux Control Group Namespace Queries</h4>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              NanoClaw performs telemetry checks by scanning the `/sys/fs/cgroup/cpu` path directly. This ensures SREs monitor raw CPU pool allocations instead of aggregate virtual container reports.
+            </p>
+          </div>
+        </section>
+
+        {/* Hermes Section */}
+        <section id="doc-sec-hermes" className="space-y-4">
+          <div className="flex items-center gap-3 border-b border-slate-800 pb-3">
+            <span className="material-symbols-outlined text-amber-400 text-2xl">payments</span>
+            <h2 className="text-xl font-bold text-white tracking-tight">{highlightText('Telemetry: Hermes', searchQuery)}</h2>
+          </div>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            The Hermes Ingestion Bus is designed for high-velocity logging events. Engineered with a memory-mapped circular queue, it absorbs query spikes during incident triage sessions without creating database locking contentions.
+          </p>
+          <div className="bg-[#1c1409]/40 border border-amber-500/20 p-4.5 rounded-xl space-y-2">
+            <h4 className="text-xs font-bold text-amber-400 uppercase font-mono">Memory-Mapped Ring-Buffer Mechanics</h4>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Hermes handles up to 12,000 ingest logging lines per second. It leverages circular 'mmap' ring-buffers to maintain real-time transaction journaling for our payment gateways, decoupling Stripe/Adyen auth loops from slow storage layers.
+            </p>
+          </div>
+        </section>
+
+        {/* CI/CD Section */}
+        <section id="doc-sec-cicd" className="space-y-4">
+          <div className="flex items-center gap-3 border-b border-slate-800 pb-3">
+            <span className="material-symbols-outlined text-sky-400 text-2xl">rocket_launch</span>
+            <h2 className="text-xl font-bold text-white tracking-tight">{highlightText('CI/CD Deployment', searchQuery)}</h2>
+          </div>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            The repository includes a GitHub Actions configuration that automatically compiles code changes and pushes builds to GitHub Pages.
+          </p>
+          <div className="bg-slate-900/40 border border-slate-800 p-4 rounded-xl space-y-2">
+            <span className="block text-[10px] text-slate-500 font-mono">Workflow Config Path</span>
+            <p className="text-xs text-slate-300 font-semibold font-mono">/.github/workflows/deploy.yml</p>
+            <p className="text-xs text-slate-450 leading-relaxed">
+              Triggered automatically on all pushes to the `main` branch. Outputs compiled production assets into the `/docs` folder which are served by the GitHub Pages CDN.
+            </p>
+          </div>
+        </section>
+
+        {/* Troubleshooting Section */}
+        <section id="doc-sec-troubleshooting" className="space-y-4">
+          <div className="flex items-center gap-3 border-b border-slate-800 pb-3">
+            <span className="material-symbols-outlined text-rose-400 text-2xl">error_outline</span>
+            <h2 className="text-xl font-bold text-white tracking-tight">{highlightText('Troubleshooting Guide', searchQuery)}</h2>
+          </div>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            Follow this runbook if your deployed GitHub Pages domain displays a blank screen or fails to resolve bundle files:
+          </p>
+          <div className="space-y-4 font-body-sm text-xs">
+            <div className="bg-[#1c0f0f]/40 border border-rose-500/20 p-4.5 rounded-xl">
+              <h4 className="text-xs font-bold text-rose-455 mb-1.5">1. Check GitHub Pages Directory Target</h4>
+              <p className="text-slate-400 leading-relaxed">
+                By default, GitHub Pages serves files from the branch root. In your repository dashboard, go to Settings &rarr; Pages &rarr; Build and Deployment &rarr; Source, and toggle the directory dropdown next to the branch name from `/ (root)` to `/docs`.
+              </p>
+            </div>
+            <div className="bg-slate-900/50 border border-slate-800 p-4.5 rounded-xl">
+              <h4 className="text-xs font-bold text-slate-300 mb-1.5">2. Check Root Base-Path Alignment</h4>
+              <p className="text-slate-400 leading-relaxed">
+                Ensure `vite.config.ts` exports `base: '/ops-cockpit/'`. Without this config, bundle script addresses default to absolute paths and throw 404 errors when hosted on subdomain pages.
+              </p>
+            </div>
+            <div className="bg-slate-900/50 border border-slate-800 p-4.5 rounded-xl">
+              <h4 className="text-xs font-bold text-slate-300 mb-1.5">3. Refresh Caching Layers</h4>
+              <p className="text-slate-400 leading-relaxed">
+                Force refresh your browser (Cmd + Shift + R or Ctrl + F5) or clear storage state in DevTools to flush old service worker caching structures.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+interface TeamViewProps {
+  services: Record<ServiceId, ServiceData>;
+  setServices: React.Dispatch<React.SetStateAction<Record<ServiceId, ServiceData>>>;
+  setIsAssigningLead: (val: boolean) => void;
+  activeDrawer: ServiceId | null;
+  setActiveDrawer: (val: ServiceId | null) => void;
+}
+
+function TeamView({ services, setServices, setIsAssigningLead, activeDrawer, setActiveDrawer }: TeamViewProps) {
+  const onCallRoster = [
+    { name: 'Claire Cooper', role: 'Primary On-Call Lead', status: 'Online', tz: 'Europe/Berlin', email: 'c.cooper@ops.internal', alerts: 0, avatar: 'CC' },
+    { name: 'Arjun Malhotra', role: 'Secondary On-Call', status: 'Online', tz: 'Asia/Kolkata', email: 'a.malhotra@ops.internal', alerts: 2, avatar: 'AM' },
+    { name: 'Sanjay Dutt', role: 'Analytical Triage Lead', status: 'Away', tz: 'Asia/Kolkata', email: 's.dutt@ops.internal', alerts: 0, avatar: 'SD' },
+    { name: 'Elena Rostova', role: 'Account Protocol Lead', status: 'Online', tz: 'Europe/Moscow', email: 'e.rostova@ops.internal', alerts: 14, avatar: 'ER' }
+  ];
+
+  const serviceKeys: ServiceId[] = ['cloud-infra', 'user-auth', 'payment-gateway', 'data-warehouse'];
+
+  return (
+    <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-8 bg-[#020617]">
+      {/* Tab Header */}
+      <div>
+        <h2 className="font-headline-md text-3xl font-bold text-white tracking-tight">System Operations Team</h2>
+        <p className="font-body-md text-sm text-slate-400 mt-1">On-Call Rotations, Incident Assignments, and Service Ownership</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* On-Call Roster Grid */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-6 space-y-4">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <span className="material-symbols-outlined text-sky-400">group</span> On-Call Escalation Roster
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {onCallRoster.map((eng) => (
+                <div key={eng.name} className="p-4 rounded-xl bg-[#0b0f19] border border-slate-800/80 flex items-center gap-3.5 hover:border-slate-700/80 transition-colors">
+                  <div className="w-10 h-10 rounded-full bg-slate-850 border border-slate-700 text-white flex items-center justify-center font-bold text-xs shrink-0 relative">
+                    {eng.avatar}
+                    <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#0b0f19] ${eng.status === 'Online' ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-xs font-bold text-white truncate">{eng.name}</h4>
+                    <p className="text-[10px] text-slate-500 font-mono mt-0.5 truncate">{eng.role}</p>
+                    <div className="flex items-center gap-2 mt-1.5 text-[9px] text-slate-400 font-mono">
+                      <span>{eng.tz}</span>
+                      <span>•</span>
+                      <span className={eng.alerts > 0 ? 'text-rose-400 font-bold' : 'text-slate-500'}>{eng.alerts} Active Alerts</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* SLA Policies Card */}
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-6 space-y-4">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <span className="material-symbols-outlined text-sky-400">gavel</span> Escalation SLA Thresholds
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+              <div className="p-4 bg-slate-950 border border-slate-850 rounded-lg space-y-1">
+                <span className="text-[10px] text-rose-400 font-bold block">P0 Incidents</span>
+                <p className="text-base font-extrabold text-white">10 Mins</p>
+                <span className="text-[9px] text-slate-550 block">Target resolution: 2h</span>
+              </div>
+              <div className="p-4 bg-slate-950 border border-slate-850 rounded-lg space-y-1">
+                <span className="text-[10px] text-sky-400 font-bold block">P1 Incidents</span>
+                <p className="text-base font-extrabold text-white">20 Mins</p>
+                <span className="text-[9px] text-slate-550 block">Target resolution: 6h</span>
+              </div>
+              <div className="p-4 bg-slate-950 border border-slate-850 rounded-lg space-y-1">
+                <span className="text-[10px] text-amber-400 font-bold block">P2 Incidents</span>
+                <p className="text-base font-extrabold text-white">45 Mins</p>
+                <span className="text-[9px] text-slate-550 block">Target resolution: 24h</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Incident Command Center */}
+        <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-6 space-y-4 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <span className="material-symbols-outlined text-sky-400">notifications_active</span> Incident Command Center
+            </h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Active microservice components ownership status:
+            </p>
+
+            <div className="space-y-3">
+              {serviceKeys.map((key) => {
+                const s = services[key];
+                return (
+                  <div key={key} className="p-3.5 bg-[#0b0f19] border border-slate-850 rounded-xl flex items-center justify-between text-xs hover:border-slate-800 transition-all">
+                    <div className="flex items-center gap-3">
+                      <span className={`material-symbols-outlined text-lg ${s.statusCode === 'healthy' ? 'text-emerald-400' : s.statusCode === 'failing' ? 'text-rose-400' : 'text-amber-450'}`}>{s.icon}</span>
+                      <div className="min-w-0">
+                        <h4 className="font-semibold text-slate-200 truncate">{s.name}</h4>
+                        <span className="text-[9px] text-slate-500 font-mono block truncate">Lead: {s.incidentLead || 'Unassigned'}</span>
+                      </div>
+                    </div>
+                    <button 
+                      onClick={() => {
+                        setActiveDrawer(key);
+                        setIsAssigningLead(true);
+                      }}
+                      className="px-2.5 py-1 text-[10px] font-bold text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/20 rounded transition-all cursor-pointer shrink-0"
+                    >
+                      Assign
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-slate-850 pt-4 mt-4 text-[10px] text-slate-555 font-mono flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-450 animate-pulse"></span> Telemetry Sync Daemon active
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   // Navigation State
   const [activeDrawer, setActiveDrawer] = useState<ServiceId | null>(null);
   const [isDrawerLoading, setIsDrawerLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'docs' | 'team'>('dashboard');
+  const [activeDocsSection, setActiveDocsSection] = useState<string>('welcome');
 
   // Search State
   const [searchQuery, setSearchQuery] = useState('');
@@ -321,26 +927,50 @@ export default function App() {
 
         {/* Primary Links */}
         <nav className="flex-1 flex flex-col gap-1 px-3">
-          <a className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sky-450 font-bold bg-slate-900/50 border border-slate-800/60" href="#">
-            <span className="material-symbols-outlined text-sky-400">dashboard</span>
-            <span className="font-label-md text-sm text-sky-400">Dashboard</span>
-          </a>
-          <a className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900/30 transition-colors" href="#">
-            <span className="material-symbols-outlined text-slate-500">account_tree</span>
-            <span className="font-label-md text-sm font-medium">Projects</span>
-          </a>
-          <a className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900/30 transition-colors" href="#">
-            <span className="material-symbols-outlined text-slate-500">hub</span>
-            <span className="font-label-md text-sm font-medium">Architecture</span>
-          </a>
-          <a className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900/30 transition-colors" href="#">
-            <span className="material-symbols-outlined text-slate-500">rocket_launch</span>
-            <span className="font-label-md text-sm font-medium">Deployment</span>
-          </a>
-          <a className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900/30 transition-colors" href="#">
-            <span className="material-symbols-outlined text-slate-500">group</span>
-            <span className="font-label-md text-sm font-medium">Team</span>
-          </a>
+          <button 
+            onClick={() => setActiveTab('dashboard')}
+            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${activeTab === 'dashboard' ? 'text-sky-450 font-bold bg-slate-900/50 border border-slate-800/60' : 'text-slate-400 hover:text-white hover:bg-slate-900/30'}`}
+          >
+            <span className={`material-symbols-outlined ${activeTab === 'dashboard' ? 'text-sky-400' : 'text-slate-500'}`}>dashboard</span>
+            <span className={`font-label-md text-sm ${activeTab === 'dashboard' ? 'text-sky-400' : 'font-medium'}`}>Dashboard</span>
+          </button>
+          <button 
+            onClick={() => {
+              setActiveTab('docs');
+              setActiveDocsSection('getting-started');
+            }}
+            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${activeTab === 'docs' && activeDocsSection === 'getting-started' ? 'text-sky-450 font-bold bg-slate-900/50 border border-slate-800/60' : 'text-slate-400 hover:text-white hover:bg-slate-900/30'}`}
+          >
+            <span className={`material-symbols-outlined ${activeTab === 'docs' && activeDocsSection === 'getting-started' ? 'text-sky-400' : 'text-slate-500'}`}>play_circle</span>
+            <span className={`font-label-md text-sm ${activeTab === 'docs' && activeDocsSection === 'getting-started' ? 'text-sky-400' : 'font-medium'}`}>Get Started</span>
+          </button>
+          <button 
+            onClick={() => {
+              setActiveTab('docs');
+              setActiveDocsSection('architecture');
+            }}
+            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${activeTab === 'docs' && activeDocsSection === 'architecture' ? 'text-sky-455 font-bold bg-slate-900/50 border border-slate-800/60' : 'text-slate-400 hover:text-white hover:bg-slate-900/30'}`}
+          >
+            <span className={`material-symbols-outlined ${activeTab === 'docs' && activeDocsSection === 'architecture' ? 'text-sky-400' : 'text-slate-500'}`}>hub</span>
+            <span className={`font-label-md text-sm ${activeTab === 'docs' && activeDocsSection === 'architecture' ? 'text-sky-400' : 'font-medium'}`}>Architecture</span>
+          </button>
+          <button 
+            onClick={() => {
+              setActiveTab('docs');
+              setActiveDocsSection('cicd');
+            }}
+            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${activeTab === 'docs' && activeDocsSection === 'cicd' ? 'text-sky-455 font-bold bg-slate-900/50 border border-slate-800/60' : 'text-slate-400 hover:text-white hover:bg-slate-900/30'}`}
+          >
+            <span className={`material-symbols-outlined ${activeTab === 'docs' && activeDocsSection === 'cicd' ? 'text-sky-400' : 'text-slate-500'}`}>rocket_launch</span>
+            <span className={`font-label-md text-sm ${activeTab === 'docs' && activeDocsSection === 'cicd' ? 'text-sky-400' : 'font-medium'}`}>Deployment</span>
+          </button>
+          <button 
+            onClick={() => setActiveTab('team')}
+            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${activeTab === 'team' ? 'text-sky-450 font-bold bg-slate-900/50 border border-slate-800/60' : 'text-slate-400 hover:text-white hover:bg-slate-900/30'}`}
+          >
+            <span className={`material-symbols-outlined ${activeTab === 'team' ? 'text-sky-400' : 'text-slate-500'}`}>group</span>
+            <span className={`font-label-md text-sm ${activeTab === 'team' ? 'text-sky-400' : 'font-medium'}`}>Team</span>
+          </button>
         </nav>
 
         {/* Workspace Extra projects view */}
@@ -360,14 +990,26 @@ export default function App() {
 
         {/* Bottom utility links */}
         <div className="mt-auto px-3 flex flex-col gap-1 pt-4 border-t border-slate-800/80">
-          <a className="flex items-center gap-3 px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900/30 text-sm transition-colors" href="#">
+          <button 
+            onClick={() => {
+              setActiveTab('docs');
+              setActiveDocsSection('welcome');
+            }}
+            className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg text-left transition-colors cursor-pointer ${activeTab === 'docs' && activeDocsSection === 'welcome' ? 'text-sky-450 bg-slate-900/50' : 'text-slate-400 hover:text-white hover:bg-slate-900/30'}`}
+          >
             <span className="material-symbols-outlined text-[20px] text-slate-500">help_outline</span>
-            <span className="font-label-md text-sm">Help</span>
-          </a>
-          <a className="flex items-center gap-3 px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900/30 text-sm transition-colors" href="#">
+            <span className="font-label-md text-sm">Help & Docs</span>
+          </button>
+          <button 
+            onClick={() => {
+              setActiveTab('dashboard');
+              setActiveDrawer('user-auth');
+            }}
+            className="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-left text-slate-400 hover:text-white hover:bg-slate-900/30 transition-colors cursor-pointer"
+          >
             <span className="material-symbols-outlined text-[20px] text-slate-500">terminal</span>
-            <span className="font-label-md text-sm">Logs</span>
-          </a>
+            <span className="font-label-md text-sm">Logs Console</span>
+          </button>
         </div>
       </aside>
 
@@ -451,7 +1093,8 @@ export default function App() {
         </header>
 
         {/* Scrollable Dashboard view body container */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-8">
+        {activeTab === 'dashboard' && (
+          <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-8">
           
           {/* Dashboard Header section */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -760,6 +1403,13 @@ export default function App() {
           </div>
 
         </div>
+      )}
+      {activeTab === 'docs' && (
+        <DocsView activeSection={activeDocsSection} setActiveSection={setActiveDocsSection} />
+      )}
+      {activeTab === 'team' && (
+        <TeamView services={services} setServices={setServices} setIsAssigningLead={setIsAssigningLead} activeDrawer={activeDrawer} setActiveDrawer={setActiveDrawer} />
+      )}
       </main>
 
       {/* ========================================================= */}
